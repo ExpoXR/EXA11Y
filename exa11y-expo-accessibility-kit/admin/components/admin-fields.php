@@ -17,6 +17,45 @@ if (!defined('ABSPATH')) {
  */
 class EXA11Y_Admin_Fields {
 
+    /**
+     * Render a boolean setting as an accessible slide switch.
+     *
+     * CSS-only: the real control is a native checkbox (keyboard, Space-to-toggle,
+     * label click target and screen-reader state all come free). The track and the
+     * On/Off state span are aria-hidden so a screen reader hears only
+     * "<label>, checkbox, checked"; state is never carried by colour alone — the
+     * word and the ✓/✕ glyph carry it too, so it survives greyscale, colour-vision
+     * deficiency and forced-colors mode.
+     *
+     * The hidden value="0" companion is emitted first so an unchecked box still
+     * posts the key, keeping validate_settings() and submitted_checkboxes[] intact.
+     *
+     * @param array $args id, label, description (all already translated).
+     */
+    public function render_toggle_field($args) {
+        $options = get_option('exa11y_settings', array());
+        $id      = isset($args['id']) ? $args['id'] : '';
+        $label   = isset($args['label']) ? $args['label'] : '';
+        $desc    = isset($args['description']) ? $args['description'] : '';
+        $checked = isset($options[$id]) && $options[$id] == 1;
+        $field_id = 'exa11y-field-' . str_replace('_', '-', $id);
+
+        echo '<div class="exa11y-toggle-field">';
+        echo '<input type="hidden" name="exa11y_settings[' . esc_attr($id) . ']" value="0">';
+        echo '<label class="exa11y-toggle" for="' . esc_attr($field_id) . '">';
+        echo '<input type="checkbox" id="' . esc_attr($field_id) . '" name="exa11y_settings[' . esc_attr($id) . ']" value="1" class="exa11y-toggle-input" ' . checked($checked, true, false) . '>';
+        echo '<span class="exa11y-toggle-track" aria-hidden="true"><span class="exa11y-toggle-knob"></span></span>';
+        echo '<span class="exa11y-toggle-state" aria-hidden="true">';
+        echo '<span class="exa11y-toggle-on">&#x2713; ' . esc_html__('On', 'exa11y-expo-accessibility-kit') . '</span>';
+        echo '<span class="exa11y-toggle-off">&#x2715; ' . esc_html__('Off', 'exa11y-expo-accessibility-kit') . '</span>';
+        echo '</span>';
+        echo '<span class="exa11y-toggle-text">' . esc_html($label) . '</span>';
+        echo '</label>';
+        if ('' !== $desc) {
+            echo '<p class="description">' . wp_kses_post($desc) . '</p>';
+        }
+        echo '</div>';
+    }
 
     /**
      * Render panel position field
@@ -132,111 +171,25 @@ class EXA11Y_Admin_Fields {
     }
 
     /**
-     * Render font size field
-     */    public function render_font_size_field() {
-        $options = get_option('exa11y_settings', array());
-        $checked = isset($options['font_size_scaling']) && $options['font_size_scaling'] == 1;
-        
-        echo '<div class="exa11y-settings-field">';
-        echo '<input type="hidden" name="exa11y_settings[font_size_scaling]" value="0">';
-        echo '<label><input type="checkbox" name="exa11y_settings[font_size_scaling]" value="1" ' . checked($checked, true, false) . '> ' . esc_html__('Enable Font Size', 'exa11y-expo-accessibility-kit') . '</label>';
-        echo '<p class="description">' . esc_html__('Enables font size adjustment.', 'exa11y-expo-accessibility-kit') . '</p>';
-        echo '</div>';
-    }
-
-    /**
-     * Render line height field
-     */    public function render_line_height_field() {
-        $options = get_option('exa11y_settings', array());
-        $checked = isset($options['line_height_scaling']) && $options['line_height_scaling'] == 1;
-        
-        echo '<div class="exa11y-settings-field">';
-        echo '<input type="hidden" name="exa11y_settings[line_height_scaling]" value="0">';
-        echo '<label><input type="checkbox" name="exa11y_settings[line_height_scaling]" value="1" ' . checked($checked, true, false) . '> ' . esc_html__('Enable Line Height', 'exa11y-expo-accessibility-kit') . '</label>';
-        echo '<p class="description">' . esc_html__('Enables line height adjustment.', 'exa11y-expo-accessibility-kit') . '</p>';
-        echo '</div>';
-    }
-
-    /**
-     * Render contrast field
-     */    public function render_contrast_field() {
-        $options = get_option('exa11y_settings', array());
-        $checked = isset($options['contrast']) && $options['contrast'] == 1;
-        
-        echo '<input type="hidden" name="exa11y_settings[contrast]" value="0">';
-        echo '<label><input type="checkbox" name="exa11y_settings[contrast]" value="1" ' . checked($checked, true, false) . '> ' . esc_html__('Enable Contrast', 'exa11y-expo-accessibility-kit') . '</label>';
-        echo '<p class="description">' . esc_html__('Allows adjustment of contrast.', 'exa11y-expo-accessibility-kit') . '</p>';
-    }
-
-    /**
-     * Render saturation field
-     */    public function render_saturation_field() {
-        $options = get_option('exa11y_settings', array());
-        $checked = isset($options['saturation']) && $options['saturation'] == 1;
-        
-        echo '<input type="hidden" name="exa11y_settings[saturation]" value="0">';
-        echo '<label><input type="checkbox" name="exa11y_settings[saturation]" value="1" ' . checked($checked, true, false) . '> ' . esc_html__('Enable Saturation', 'exa11y-expo-accessibility-kit') . '</label>';
-        echo '<p class="description">' . esc_html__('Allows adjustment of color saturation.', 'exa11y-expo-accessibility-kit') . '</p>';
-    }
-
-    /**
-     * Render brightness field
-     */    public function render_brightness_field() {
-        $options = get_option('exa11y_settings', array());
-        $checked = isset($options['brightness']) && $options['brightness'] == 1;
-        
-        echo '<input type="hidden" name="exa11y_settings[brightness]" value="0">';
-        echo '<label><input type="checkbox" name="exa11y_settings[brightness]" value="1" ' . checked($checked, true, false) . '> ' . esc_html__('Enable Brightness', 'exa11y-expo-accessibility-kit') . '</label>';
-        echo '<p class="description">' . esc_html__('Allows adjustment of brightness.', 'exa11y-expo-accessibility-kit') . '</p>';
-    }
-
-    /**
-     * Render blue filter field
-     */    public function render_blue_filter_field() {
-        $options = get_option('exa11y_settings', array());
-        $checked = isset($options['blue_filter']) && $options['blue_filter'] == 1;
-        
-        echo '<input type="hidden" name="exa11y_settings[blue_filter]" value="0">';
-        echo '<label><input type="checkbox" name="exa11y_settings[blue_filter]" value="1" ' . checked($checked, true, false) . '> ' . esc_html__('Enable Blue Filter', 'exa11y-expo-accessibility-kit') . '</label>';
-        echo '<p class="description">' . esc_html__('Reduces blue light for better sleep and reduced eye strain.', 'exa11y-expo-accessibility-kit') . '</p>';
-    }
-
-    /**
-     * Render gray mode field
-     */    public function render_gray_mode_field() {
-        $options = get_option('exa11y_settings', array());
-        $checked = isset($options['gray_mode']) && $options['gray_mode'] == 1;
-        
-        echo '<input type="hidden" name="exa11y_settings[gray_mode]" value="0">';
-        echo '<label><input type="checkbox" name="exa11y_settings[gray_mode]" value="1" ' . checked($checked, true, false) . '> ' . esc_html__('Enable Gray Mode', 'exa11y-expo-accessibility-kit') . '</label>';
-        echo '<p class="description">' . esc_html__('Displays content in grayscale.', 'exa11y-expo-accessibility-kit') . '</p>';
-    }
-    
-    /**
-     * Render color vision deficiency field
-     */    public function render_color_vision_deficiency_field() {
-        $options = get_option('exa11y_settings', array());
-        $checked = isset($options['color_vision_deficiency']) && $options['color_vision_deficiency'] == 1;
-        
-        echo '<input type="hidden" name="exa11y_settings[color_vision_deficiency]" value="0">';
-        echo '<label><input type="checkbox" name="exa11y_settings[color_vision_deficiency]" value="1" ' . checked($checked, true, false) . '> ' . esc_html__('Enable Color Vision Deficiency Options', 'exa11y-expo-accessibility-kit') . '</label>';
-        echo '<p class="description">' . esc_html__('Adds color vision deficiency adjustment options (Protanomaly/Red-weakness, Deuteranomaly/Green-weakness, Tritanomaly/Blue-weakness) to the accessibility menu.', 'exa11y-expo-accessibility-kit') . '</p>';
-    }    /**
-     * Render color theme field
+     * Render color theme field: the enable toggle plus the nested default-theme
+     * radio group. The toggle reuses render_toggle_field(); the wrapper and the
+     * exa11y_settings[color_theme] checkbox name are preserved because
+     * color-theme-settings.js keys on them to show/hide #color-theme-options.
      */
     public function render_color_theme_field() {
         $options = get_option('exa11y_settings', array());
         $checked = isset($options['color_theme']) && $options['color_theme'] == 1;
         $default_theme = isset($options['color_theme_default']) ? $options['color_theme_default'] : 'system';
-        
+
         echo '<div class="exa11y-color-theme-settings">';
-        
-        // Enable/Disable checkbox
-        echo '<input type="hidden" name="exa11y_settings[color_theme]" value="0">';
-        echo '<label><input type="checkbox" name="exa11y_settings[color_theme]" value="1" ' . checked($checked, true, false) . '> ' . esc_html__('Enable Color Theme Toggle', 'exa11y-expo-accessibility-kit') . '</label>';
-        echo '<p class="description">' . esc_html__('Adds a color theme toggle (Light/Dark/High Contrast) to the accessibility menu.', 'exa11y-expo-accessibility-kit') . '</p>';
-        
-        // Default theme selection (shown when color theme is enabled)
+
+        $this->render_toggle_field(array(
+            'id'          => 'color_theme',
+            'label'       => __('Enable Color Theme Toggle', 'exa11y-expo-accessibility-kit'),
+            'description' => __('Adds a color theme toggle (Light/Dark/High Contrast) to the accessibility menu.', 'exa11y-expo-accessibility-kit'),
+        ));
+
+        // Default theme selection (shown when color theme is enabled).
         echo '<div id="color-theme-options" class="exa11y-nested-options' . ($checked ? '' : ' is-hidden') . '">';
         echo '<h4>' . esc_html__('Default Theme Setting', 'exa11y-expo-accessibility-kit') . '</h4>';
         echo '<p>' . esc_html__('Choose how the plugin should determine the initial theme when visitors first load your website:', 'exa11y-expo-accessibility-kit') . '</p>';
@@ -246,28 +199,51 @@ class EXA11Y_Admin_Fields {
         echo '<label class="exa11y-choice"><input type="radio" name="exa11y_settings[color_theme_default]" value="dark" ' . checked($default_theme, 'dark', false) . '> <span><strong>' . esc_html__('Always start with Dark Theme', 'exa11y-expo-accessibility-kit') . '</strong><small>' . esc_html__('Starts with dark theme regardless of website or system settings.', 'exa11y-expo-accessibility-kit') . '</small></span></label>';
         echo '<label class="exa11y-choice"><input type="radio" name="exa11y_settings[color_theme_default]" value="system" ' . checked($default_theme, 'system', false) . '> <span><strong>' . esc_html__('Follow System Preference', 'exa11y-expo-accessibility-kit') . '</strong><small>' . esc_html__('Uses prefers-color-scheme from the visitor operating system.', 'exa11y-expo-accessibility-kit') . '</small></span></label>';
         echo '</div>';
-        
+
         echo '</div>';
         echo '</div>';
     }
 
     /**
-     * Render active button color field
-     */    public function render_active_button_color_field() {
+     * Normalise a stored hex colour for a native <input type="color">, which
+     * only accepts #rrggbb. Expands a 3-char hex (#abc, still valid on import
+     * via sanitize_hex_color) and lower-cases it; otherwise browsers silently
+     * fall back to #000000.
+     *
+     * @param string $color Stored colour value.
+     * @param string $fallback Default when the stored value is unusable.
+     * @return string A #rrggbb string.
+     */
+    private function normalize_hex_color($color, $fallback) {
+        $color = is_string($color) ? trim($color) : '';
+        if (4 === strlen($color) && '#' === $color[0]) {
+            $color = '#' . $color[1] . $color[1] . $color[2] . $color[2] . $color[3] . $color[3];
+        }
+        if (!preg_match('/^#[0-9a-fA-F]{6}$/', $color)) {
+            $color = $fallback;
+        }
+        return strtolower($color);
+    }
+
+    /**
+     * Render active button color field (native colour swatch).
+     */
+    public function render_active_button_color_field() {
         $options = get_option('exa11y_settings', array());
-        $active_color = isset($options['active_button_color']) ? $options['active_button_color'] : '#2AACE2';
-        
-        echo '<input type="text" name="exa11y_settings[active_button_color]" value="' . esc_attr($active_color) . '" class="color-picker" data-default-color="#2AACE2">';
+        $active_color = $this->normalize_hex_color(isset($options['active_button_color']) ? $options['active_button_color'] : '', '#2aace2');
+
+        echo '<input type="color" id="exa11y-field-active-button-color" name="exa11y_settings[active_button_color]" value="' . esc_attr($active_color) . '">';
         echo '<p class="description">' . esc_html__('Choose the color for active buttons in the accessibility menu. Default is blue (#2AACE2).', 'exa11y-expo-accessibility-kit') . '</p>';
     }
 
     /**
-     * Render hover button color field
-     */    public function render_hover_button_color_field() {
+     * Render hover button color field (native colour swatch).
+     */
+    public function render_hover_button_color_field() {
         $options = get_option('exa11y_settings', array());
-        $hover_color = isset($options['hover_button_color']) ? $options['hover_button_color'] : '#1e8bb8';
-        
-        echo '<input type="text" name="exa11y_settings[hover_button_color]" value="' . esc_attr($hover_color) . '" class="color-picker" data-default-color="#1e8bb8">';
+        $hover_color = $this->normalize_hex_color(isset($options['hover_button_color']) ? $options['hover_button_color'] : '', '#1e8bb8');
+
+        echo '<input type="color" id="exa11y-field-hover-button-color" name="exa11y_settings[hover_button_color]" value="' . esc_attr($hover_color) . '">';
         echo '<p class="description">' . esc_html__('Choose the color for buttons when hovered in the accessibility menu. Default is darker blue (#1e8bb8).', 'exa11y-expo-accessibility-kit') . '</p>';
     }
 
@@ -298,66 +274,6 @@ class EXA11Y_Admin_Fields {
 
         // The click handler lives in admin/js/admin.js; its exa11y_cache data
         // is localized alongside the script in class-admin.php.
-    }
-
-    /**
-     * Render highlight links field
-     */    public function render_highlight_links_field() {
-        $options = get_option('exa11y_settings', array());
-        $checked = isset($options['highlight_links']) && $options['highlight_links'] == 1;
-        
-        echo '<input type="hidden" name="exa11y_settings[highlight_links]" value="0">';
-        echo '<label><input type="checkbox" name="exa11y_settings[highlight_links]" value="1" ' . checked($checked, true, false) . '> ' . esc_html__('Enable Link Highlighting', 'exa11y-expo-accessibility-kit') . '</label>';
-        echo '<p class="description">' . esc_html__('Adds a button to highlight all links on the page with yellow background, black borders, and larger text.', 'exa11y-expo-accessibility-kit') . '</p>';
-    }
-
-    /**
-     * Render hide images field
-     */    public function render_hide_images_field() {
-        $options = get_option('exa11y_settings', array());
-        $checked = isset($options['hide_images']) && $options['hide_images'] == 1;
-        
-        echo '<input type="hidden" name="exa11y_settings[hide_images]" value="0">';
-        echo '<label><input type="checkbox" name="exa11y_settings[hide_images]" value="1" ' . checked($checked, true, false) . '> ' . esc_html__('Enable Hide Images and Videos', 'exa11y-expo-accessibility-kit') . '</label>';
-        echo '<p class="description">' . esc_html__('Adds a button to hide all images and videos on the page for distraction-free reading.', 'exa11y-expo-accessibility-kit') . '</p>';
-    }
-
-    /**
-     * Render readable font field
-     */    public function render_readable_font_field() {
-        $options = get_option('exa11y_settings', array());
-        $checked = isset($options['readable_font']) && $options['readable_font'] == 1;
-        
-        echo '<div class="exa11y-settings-field">';
-        echo '<input type="hidden" name="exa11y_settings[readable_font]" value="0">';
-        echo '<label><input type="checkbox" name="exa11y_settings[readable_font]" value="1" ' . checked($checked, true, false) . '> ' . esc_html__('Enable Readable Font', 'exa11y-expo-accessibility-kit') . '</label>';
-        echo '<p class="description">' . esc_html__('Replaces all fonts with a standard readable font that is easier for users with dyslexia or visual impairments.', 'exa11y-expo-accessibility-kit') . '</p>';
-        echo '</div>';
-    }
-
-    /**
-     * Render checkbox field
-     * 
-     * @param array $args Arguments for the field
-     */
-    public function render_checkbox_field($args) {
-        $options = get_option('exa11y_settings', array());
-        $id = isset($args['id']) ? $args['id'] : '';
-        $label = isset($args['label']) ? $args['label'] : '';
-        $checked = isset($options[$id]) ? checked(1, $options[$id], false) : '';
-        
-        if (!empty($label)) {
-            echo '<label class="exa11y-choice" for="exa11y_settings[' . esc_attr($id) . ']">';
-            echo '<input type="checkbox" id="exa11y_settings[' . esc_attr($id) . ']" name="exa11y_settings[' . esc_attr($id) . ']" value="1" ' . esc_attr($checked) . '>';
-            echo '<span>' . esc_html($label) . '</span>';
-            echo '</label>';
-        } else {
-            echo '<input type="checkbox" id="exa11y_settings[' . esc_attr($id) . ']" name="exa11y_settings[' . esc_attr($id) . ']" value="1" ' . esc_attr($checked) . '>';
-        }
-        
-        if (isset($args['description'])) {
-            echo '<p class="description">' . wp_kses_post($args['description']) . '</p>';
-        }
     }
 
     /**

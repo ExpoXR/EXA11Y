@@ -26,7 +26,7 @@
     position: fixed;
     top: 8px;
     left: 8px;
-    z-index: 1000000;
+    z-index: var(--exa11y-z-skip-link);
     width: auto;
     height: auto;
     margin: 0;
@@ -37,7 +37,7 @@
     color: #fff;
     font-size: 16px;
     text-decoration: none;
-    outline: 3px solid var(--exa11y-primary-color, #2AACE2);
+    outline: 3px solid var(--exa11y-focus-accent, #2AACE2);
 }
 
 /* Make screen reader text focusable when it receives focus */
@@ -71,12 +71,13 @@
 }
 
 /* Make sure focus indicators remain visible in high contrast mode */
+/* Scoped to the widget — a frontend stylesheet must not restyle focus on
+ * every control on the host site. */
 @media (forced-colors: active) {
-    .exa11y-focus-highlight:focus,
-    .exa11y-button:focus,
-    button:focus,
-    [role="button"]:focus,
-    input:focus {
+    #exa11y-accessibility-controls button:focus,
+    #exa11y-accessibility-controls [role="button"]:focus,
+    #exa11y-accessibility-controls input:focus,
+    #exa11y-accessibility-controls select:focus {
         outline: 3px solid CanvasText;
         outline-offset: 2px;
     }

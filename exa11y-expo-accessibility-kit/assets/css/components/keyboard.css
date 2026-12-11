@@ -24,8 +24,8 @@
     color: #000000;
     text-decoration: none;
     font-weight: bold;
-    border: 2px solid var(--exa11y-menu-btn-active, #2AACE2);
-    z-index: 9999;
+    border: 2px solid var(--exa11y-focus-accent, #2AACE2);
+    z-index: var(--exa11y-z-skip-link);
     transition: top 0.2s ease;
 }
 
@@ -36,15 +36,14 @@
     height: auto;
     clip: auto;
     overflow: visible;
-    outline: 3px solid var(--exa11y-menu-btn-active, #2AACE2);
+    outline: 3px solid var(--exa11y-focus-accent, #2AACE2);
 }
 
 /* General keyboard focus ring (only while keyboard-navigating). */
 .exa11y-keyboard-navigation :focus {
-    outline: 3px solid var(--exa11y-menu-btn-active, #2AACE2) !important;
+    outline: 3px solid var(--exa11y-focus-accent, #2AACE2) !important;
     outline-offset: 2px !important;
     box-shadow: 0 0 0 2px #ffffff !important;
-    z-index: 1000;
 }
 
 .exa11y-keyboard-navigation .exa11y-accessibility-panel button:focus,
@@ -77,7 +76,7 @@
 /* Focus-highlight pulse (added/removed by keyboard.js). */
 .exa11y-focus-highlight {
     animation: exa11y-pulse 1.5s infinite;
-    outline: 4px solid var(--exa11y-menu-btn-active, #2AACE2) !important;
+    outline: 4px solid var(--exa11y-focus-accent, #2AACE2) !important;
     outline-offset: 3px !important;
     z-index: 1001;
 }
@@ -88,12 +87,12 @@
 }
 
 input[type="range"].exa11y-focus-highlight::-webkit-slider-thumb {
-    box-shadow: 0 0 0 4px var(--exa11y-menu-btn-active) !important;
+    box-shadow: 0 0 0 4px var(--exa11y-focus-accent, #2AACE2) !important;
     transform: scale(1.2);
 }
 
 input[type="range"].exa11y-focus-highlight::-moz-range-thumb {
-    box-shadow: 0 0 0 4px var(--exa11y-menu-btn-active) !important;
+    box-shadow: 0 0 0 4px var(--exa11y-focus-accent, #2AACE2) !important;
     transform: scale(1.2);
 }
 

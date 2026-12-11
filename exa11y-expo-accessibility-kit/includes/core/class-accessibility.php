@@ -27,21 +27,43 @@ class EXA11Y_Accessibility {
      * Enqueue frontend styles.
      */
     public function enqueue_styles() {
-        // Enqueue dashicons for frontend use (needed for accessibility toggle button and other icons)
+        // No widget, no assets: with every feature off (the default) a page
+        // gets zero EXA11Y CSS and no dashicons.
+        if (!$this->get_widget_flags()['render']) {
+            return;
+        }
+
+        // Enqueue dashicons (accessibility toggle button + tile icons).
         wp_enqueue_style('dashicons');
-        
-        // No build step: the stylesheet always loads as authored source
-        // (native @import chain), human-readable for WordPress.org review.
-        $frontend_css = 'assets/css/frontend.css';
-        // Version by file mtime so CSS edits always bust the browser cache
-        // (fixes stale "old CSS still showing" after updates).
-        $css_ver = file_exists(EXA11Y_PATH . $frontend_css) ? filemtime(EXA11Y_PATH . $frontend_css) : EXA11Y_VERSION;
-        wp_enqueue_style('exa11y-frontend', EXA11Y_URL . $frontend_css, array('dashicons'), $css_ver, 'all');
-        
-        // Emit the widget's CSS-variable contract (:root block) derived from
-        // admin settings. The component CSS consumes these variables only.
-        wp_add_inline_style('exa11y-frontend', $this->build_menu_css_variables());
-        
+
+        // No build step: each component stylesheet loads as authored source,
+        // human-readable for WordPress.org review. They are enqueued as real
+        // handles (not a frontend.css @import shell) so (a) editing any one
+        // file busts only its own cache via filemtime, and (b) the $deps chain
+        // pins load order the WP sorter would otherwise be free to reorder.
+        wp_enqueue_style('exa11y-tokens', EXA11Y_URL . 'assets/css/_tokens.css', array('dashicons'), $this->asset_ver('assets/css/_tokens.css'), 'all');
+        wp_enqueue_style('exa11y-base', EXA11Y_URL . 'assets/css/components/base.css', array('exa11y-tokens'), $this->asset_ver('assets/css/components/base.css'), 'all');
+        wp_enqueue_style('exa11y-controls', EXA11Y_URL . 'assets/css/components/controls.css', array('exa11y-base'), $this->asset_ver('assets/css/components/controls.css'), 'all');
+        wp_enqueue_style('exa11y-filters', EXA11Y_URL . 'assets/css/components/filters.css', array('exa11y-controls'), $this->asset_ver('assets/css/components/filters.css'), 'all');
+        wp_enqueue_style('exa11y-screenreader', EXA11Y_URL . 'assets/css/components/screenreader.css', array('exa11y-filters'), $this->asset_ver('assets/css/components/screenreader.css'), 'all');
+        wp_enqueue_style('exa11y-keyboard', EXA11Y_URL . 'assets/css/components/keyboard.css', array('exa11y-screenreader'), $this->asset_ver('assets/css/components/keyboard.css'), 'all');
+        wp_enqueue_style('exa11y-responsive', EXA11Y_URL . 'assets/css/components/responsive.css', array('exa11y-keyboard'), $this->asset_ver('assets/css/components/responsive.css'), 'all');
+
+        // Theme rules only fire under the body.exa11y-theme-* classes the Color
+        // Theme feature adds, so load them only when that feature is on. (They
+        // used to load unconditionally via the @import shell AND conditionally
+        // via the JS handle, so the gate was a no-op; it is now real.)
+        if (!empty($this->settings['color_theme'])) {
+            wp_enqueue_style('exa11y-themes', EXA11Y_URL . 'assets/css/components/themes.css', array('exa11y-controls'), $this->asset_ver('assets/css/components/themes.css'), 'all');
+        }
+
+        // Widget CSS-variable contract: a #exa11y-accessibility-controls block
+        // (overrides the file defaults in _tokens.css) plus a small global
+        // :root block for the page-level focus accent. Printed right after the
+        // tokens file so its runtime values win. Component CSS consumes these
+        // variables only.
+        wp_add_inline_style('exa11y-tokens', $this->build_menu_css_variables());
+
         $position = isset($this->settings['panel_position']) ? $this->settings['panel_position'] : 'bottom-right';
         
         // Extract vertical and horizontal positions
@@ -114,16 +136,19 @@ class EXA11Y_Accessibility {
         }
         
         // Structural positioning only (input-derived, not theming). All widget
-        // colours and shape come from build_menu_css_variables().
+        // colours and shape come from build_menu_css_variables(). Addressed by
+        // id (same specificity as the component CSS) and attached to the last
+        // stylesheet so responsive.css's mobile bottom-sheet rules — which keep
+        // !important to beat this inline block — still win on small screens.
         $custom_css = "
-            .exa11y-accessibility-controls {
+            #exa11y-accessibility-controls {
                 left: {$left};
                 right: {$right};
                 top: {$top};
                 bottom: {$bottom};
                 transform: {$transform};
             }
-            .exa11y-accessibility-panel {
+            #exa11y-accessibility-panel {
                 left: {$panel_left};
                 right: {$panel_right};
                 top: {$panel_top};
@@ -132,7 +157,7 @@ class EXA11Y_Accessibility {
             }
         ";
 
-        wp_add_inline_style('exa11y-frontend', $custom_css);
+        wp_add_inline_style('exa11y-responsive', $custom_css);
     }
     
     /**
@@ -177,24 +202,30 @@ class EXA11Y_Accessibility {
      * Enqueue frontend scripts.
      */
     public function enqueue_scripts() {
+        // No widget, no JS: with every feature off (the default) a page loads
+        // none of the 14 component scripts.
+        if (!$this->get_widget_flags()['render']) {
+            return;
+        }
+
         wp_enqueue_script('jquery'); // Ensure jQuery is enqueued
 
         // No build step: every component loads as its own authored source
         // file, human-readable for WordPress.org review.
-        wp_enqueue_script('exa11y-debug', EXA11Y_URL . 'assets/js/components/debug.js', array('jquery'), EXA11Y_VERSION, true);
-        wp_enqueue_script('exa11y-content-wrapper', EXA11Y_URL . 'assets/js/components/contentWrapper.js', array('jquery', 'exa11y-debug'), EXA11Y_VERSION, true);
-        wp_enqueue_script('exa11y-storage', EXA11Y_URL . 'assets/js/components/storage.js', array('jquery', 'exa11y-debug'), EXA11Y_VERSION, true);
-        wp_enqueue_script('exa11y-controls', EXA11Y_URL . 'assets/js/components/controls.js', array('jquery', 'exa11y-debug', 'exa11y-storage'), EXA11Y_VERSION, true);
-        wp_enqueue_script('exa11y-font-settings', EXA11Y_URL . 'assets/js/components/fontSettings.js', array('jquery', 'exa11y-debug', 'exa11y-storage'), EXA11Y_VERSION, true);
-        wp_enqueue_script('exa11y-filters', EXA11Y_URL . 'assets/js/components/filters.js', array('jquery', 'exa11y-debug', 'exa11y-storage'), EXA11Y_VERSION, true);
-        wp_enqueue_script('exa11y-keyboard', EXA11Y_URL . 'assets/js/components/keyboard.js', array('jquery', 'exa11y-debug'), EXA11Y_VERSION, true);
-        wp_enqueue_script('exa11y-screen-reader', EXA11Y_URL . 'assets/js/components/screenReader.js', array('jquery', 'exa11y-debug'), EXA11Y_VERSION, true);
-        wp_enqueue_script('exa11y-highlight-links', EXA11Y_URL . 'assets/js/components/highlightLinks.js', array('jquery', 'exa11y-debug', 'exa11y-screen-reader'), EXA11Y_VERSION, true);
-        wp_enqueue_script('exa11y-hide-images', EXA11Y_URL . 'assets/js/components/hideImages.js', array('jquery', 'exa11y-debug', 'exa11y-screen-reader'), EXA11Y_VERSION, true);
+        wp_enqueue_script('exa11y-debug', EXA11Y_URL . 'assets/js/components/debug.js', array('jquery'), $this->asset_ver('assets/js/components/debug.js'), true);
+        wp_enqueue_script('exa11y-content-wrapper', EXA11Y_URL . 'assets/js/components/contentWrapper.js', array('jquery', 'exa11y-debug'), $this->asset_ver('assets/js/components/contentWrapper.js'), true);
+        wp_enqueue_script('exa11y-storage', EXA11Y_URL . 'assets/js/components/storage.js', array('jquery', 'exa11y-debug'), $this->asset_ver('assets/js/components/storage.js'), true);
+        wp_enqueue_script('exa11y-controls', EXA11Y_URL . 'assets/js/components/controls.js', array('jquery', 'exa11y-debug', 'exa11y-storage'), $this->asset_ver('assets/js/components/controls.js'), true);
+        wp_enqueue_script('exa11y-font-settings', EXA11Y_URL . 'assets/js/components/fontSettings.js', array('jquery', 'exa11y-debug', 'exa11y-storage'), $this->asset_ver('assets/js/components/fontSettings.js'), true);
+        wp_enqueue_script('exa11y-filters', EXA11Y_URL . 'assets/js/components/filters.js', array('jquery', 'exa11y-debug', 'exa11y-storage'), $this->asset_ver('assets/js/components/filters.js'), true);
+        wp_enqueue_script('exa11y-keyboard', EXA11Y_URL . 'assets/js/components/keyboard.js', array('jquery', 'exa11y-debug'), $this->asset_ver('assets/js/components/keyboard.js'), true);
+        wp_enqueue_script('exa11y-screen-reader', EXA11Y_URL . 'assets/js/components/screenReader.js', array('jquery', 'exa11y-debug'), $this->asset_ver('assets/js/components/screenReader.js'), true);
+        wp_enqueue_script('exa11y-highlight-links', EXA11Y_URL . 'assets/js/components/highlightLinks.js', array('jquery', 'exa11y-debug', 'exa11y-screen-reader'), $this->asset_ver('assets/js/components/highlightLinks.js'), true);
+        wp_enqueue_script('exa11y-hide-images', EXA11Y_URL . 'assets/js/components/hideImages.js', array('jquery', 'exa11y-debug', 'exa11y-screen-reader'), $this->asset_ver('assets/js/components/hideImages.js'), true);
         // Skip-to-content link (only acts when the skip_links setting is enabled).
-        wp_enqueue_script('exa11y-skip-links', EXA11Y_URL . 'assets/js/components/skipLinks.js', array('exa11y-debug'), EXA11Y_VERSION, true);
+        wp_enqueue_script('exa11y-skip-links', EXA11Y_URL . 'assets/js/components/skipLinks.js', array('exa11y-debug'), $this->asset_ver('assets/js/components/skipLinks.js'), true);
         // Widget enhancements: visible close button, focus trap, Alt+A shortcut.
-        wp_enqueue_script('exa11y-widget-enhancements', EXA11Y_URL . 'assets/js/components/widgetEnhancements.js', array('jquery', 'exa11y-debug', 'exa11y-controls', 'exa11y-screen-reader'), EXA11Y_VERSION, true);
+        wp_enqueue_script('exa11y-widget-enhancements', EXA11Y_URL . 'assets/js/components/widgetEnhancements.js', array('jquery', 'exa11y-debug', 'exa11y-controls', 'exa11y-screen-reader'), $this->asset_ver('assets/js/components/widgetEnhancements.js'), true);
 
         $localize_handle = 'exa11y-debug';
         $optional_deps   = array('jquery', 'exa11y-debug', 'exa11y-storage');
@@ -216,7 +247,7 @@ class EXA11Y_Accessibility {
                 'exa11y-highlight-links',
                 'exa11y-hide-images',
             ),
-            EXA11Y_VERSION,
+            $this->asset_ver('assets/js/frontend.js'),
             true
         );
 
@@ -224,7 +255,7 @@ class EXA11Y_Accessibility {
 
         // Color themes (only when the setting is on).
         if (isset($this->settings['color_theme']) && $this->settings['color_theme'] == 1) {
-            wp_enqueue_script('exa11y-themes', EXA11Y_URL . 'assets/js/components/themes.js', $optional_deps, EXA11Y_VERSION, true);
+            wp_enqueue_script('exa11y-themes', EXA11Y_URL . 'assets/js/components/themes.js', $optional_deps, $this->asset_ver('assets/js/components/themes.js'), true);
         }
 
         // Get the icon hover text if set
@@ -284,47 +315,84 @@ class EXA11Y_Accessibility {
     /**
      * Add accessibility controls to the frontend.
      */
-    public function add_accessibility_controls() {
-        // Only show controls if at least one feature is enabled
-        if (empty($this->settings)) {
-            return;
+    /**
+     * Resolve, once, which individual menu items render, which group headers
+     * are therefore non-empty, and whether the widget renders at all.
+     *
+     * Single source of truth consumed by three callers: the template (via
+     * add_accessibility_controls), enqueue_styles and enqueue_scripts. Keeping
+     * this in one place means a new feature flag is wired here only, and the
+     * asset early-returns can never drift out of sync with what the widget
+     * actually shows.
+     *
+     * @return array {
+     *     @type bool $show_*         Per-item visibility flags.
+     *     @type bool $group_content  Content & Reading group non-empty.
+     *     @type bool $group_color    Color & Contrast group non-empty.
+     *     @type bool $group_nav      Navigation group non-empty.
+     *     @type bool $render         True when any group is non-empty.
+     * }
+     */
+    private function get_widget_flags() {
+        $s = $this->settings;
+        if (empty($s)) {
+            return array('render' => false);
         }
 
-        // ---------------------------------------------------------------------
-        // Resolve, once, which individual menu items render and therefore which
-        // group headers are non-empty. The template consumes these directly -
-        // it must not recompute them.
-        // ---------------------------------------------------------------------
-        $exa11y_show_font_size        = !empty($this->settings['font_size_scaling']);
-        $exa11y_show_line_height      = !empty($this->settings['line_height_scaling']);
-        $exa11y_show_readable         = !empty($this->settings['readable_font']);
-        $exa11y_show_highlight_links  = !empty($this->settings['highlight_links']);
-        $exa11y_show_hide_images      = !empty($this->settings['hide_images']);
+        $f = array(
+            'show_font_size'       => !empty($s['font_size_scaling']),
+            'show_line_height'     => !empty($s['line_height_scaling']),
+            'show_readable'        => !empty($s['readable_font']),
+            'show_highlight_links' => !empty($s['highlight_links']),
+            'show_hide_images'     => !empty($s['hide_images']),
+            'show_contrast'        => !empty($s['contrast']),
+            'show_saturation'      => !empty($s['saturation']),
+            'show_brightness'      => !empty($s['brightness']),
+            'show_blue_filter'     => !empty($s['blue_filter']),
+            'show_grayscale'       => !empty($s['gray_mode']),
+            'show_cvd'             => !empty($s['color_vision_deficiency']),
+            'show_color_theme'     => !empty($s['color_theme']),
+            'show_statement'       => !empty($s['accessibility_statement_enabled'])
+                && !empty($s['accessibility_statement_page']),
+        );
 
-        $exa11y_show_contrast    = !empty($this->settings['contrast']);
-        $exa11y_show_saturation  = !empty($this->settings['saturation']);
-        $exa11y_show_brightness  = !empty($this->settings['brightness']);
-        $exa11y_show_blue_filter = !empty($this->settings['blue_filter']);
-        $exa11y_show_grayscale   = !empty($this->settings['gray_mode']);
-        $exa11y_show_cvd         = !empty($this->settings['color_vision_deficiency']);
-        $exa11y_show_color_theme = !empty($this->settings['color_theme']);
+        $f['group_content'] = $f['show_font_size'] || $f['show_line_height'] || $f['show_readable']
+            || $f['show_highlight_links'] || $f['show_hide_images'];
+        $f['group_color']   = $f['show_contrast'] || $f['show_saturation'] || $f['show_brightness']
+            || $f['show_blue_filter'] || $f['show_grayscale'] || $f['show_cvd'] || $f['show_color_theme'];
+        $f['group_nav']     = $f['show_statement'];
+        $f['render']        = $f['group_content'] || $f['group_color'] || $f['group_nav'];
 
-        $exa11y_show_statement = !empty($this->settings['accessibility_statement_enabled'])
-            && !empty($this->settings['accessibility_statement_page']);
+        return $f;
+    }
 
-        $exa11y_group_content = $exa11y_show_font_size || $exa11y_show_line_height || $exa11y_show_readable
-            || $exa11y_show_highlight_links || $exa11y_show_hide_images;
-        $exa11y_group_color   = $exa11y_show_contrast || $exa11y_show_saturation || $exa11y_show_brightness
-            || $exa11y_show_blue_filter || $exa11y_show_grayscale || $exa11y_show_cvd || $exa11y_show_color_theme;
-        $exa11y_group_nav     = $exa11y_show_statement;
+    public function add_accessibility_controls() {
+        $flags = $this->get_widget_flags();
 
         // Nothing to show means no widget at all.
-        if (!$exa11y_group_content && !$exa11y_group_color && !$exa11y_group_nav) {
+        if (empty($flags['render'])) {
             return;
         }
 
-        // Render the widget template. The view consumes the flags resolved
-        // above plus the raw settings array.
+        // The template consumes these flags plus the raw settings array; it
+        // must not recompute them.
+        $exa11y_show_font_size       = $flags['show_font_size'];
+        $exa11y_show_line_height     = $flags['show_line_height'];
+        $exa11y_show_readable        = $flags['show_readable'];
+        $exa11y_show_highlight_links = $flags['show_highlight_links'];
+        $exa11y_show_hide_images     = $flags['show_hide_images'];
+        $exa11y_show_contrast    = $flags['show_contrast'];
+        $exa11y_show_saturation  = $flags['show_saturation'];
+        $exa11y_show_brightness  = $flags['show_brightness'];
+        $exa11y_show_blue_filter = $flags['show_blue_filter'];
+        $exa11y_show_grayscale   = $flags['show_grayscale'];
+        $exa11y_show_cvd         = $flags['show_cvd'];
+        $exa11y_show_color_theme = $flags['show_color_theme'];
+        $exa11y_show_statement   = $flags['show_statement'];
+        $exa11y_group_content = $flags['group_content'];
+        $exa11y_group_color   = $flags['group_color'];
+        $exa11y_group_nav     = $flags['group_nav'];
+
         $settings = $this->settings;
         include EXA11Y_PATH . 'includes/core/views/accessibility-widget.php';
     }
@@ -332,13 +400,16 @@ class EXA11Y_Accessibility {
     /**
      * Build the front-end widget's CSS-variable contract.
      *
-     * Emits a single :root block mapping exa11y_ appearance settings to the
-     * --exa11y-menu-* custom properties consumed by the component CSS. This is the
-     * ONLY styling PHP gives the widget — no per-selector rules, no !important.
-     * Defaults here must match exa11y_get_default_settings() and the token
-     * defaults in assets/css/_tokens.css.
+     * Emits a #exa11y-accessibility-controls block (scoped to the widget root,
+     * so a theme writing the same --exa11y-menu-* names to :root cannot retarget
+     * the widget) mapping exa11y_ appearance settings to the custom properties
+     * consumed by the component CSS, plus one deliberately global :root property
+     * (--exa11y-focus-accent) for page-level elements outside the widget. This
+     * is the ONLY styling PHP gives the widget — no per-selector rules, no
+     * !important. Defaults here must match exa11y_get_default_settings() and the
+     * token defaults in assets/css/_tokens.css.
      *
-     * @return string CSS :root block.
+     * @return string CSS block.
      */
     private function build_menu_css_variables() {
         $s = $this->settings;
@@ -388,6 +459,12 @@ class EXA11Y_Accessibility {
 
         return "
             :root {
+                /* Deliberately global: page-level elements outside the widget
+                   (skip links, keyboard focus ring, focus highlight) follow the
+                   user's active button colour through this one property. */
+                --exa11y-focus-accent: {$btn_active};
+            }
+            #exa11y-accessibility-controls {
                 --exa11y-menu-toggle-bg: {$toggle_bg};
                 --exa11y-menu-toggle-icon: {$toggle_icon};
                 --exa11y-menu-toggle-hover-bg: {$btn_hover};
@@ -451,5 +528,18 @@ class EXA11Y_Accessibility {
         
         // Convert back to hex
         return '#' . sprintf('%02x%02x%02x', $r, $g, $b);
+    }
+
+    /**
+     * Cache-busting version for a plugin-relative asset: its file mtime, or the
+     * plugin version if the file is missing. Mirrors EXA11Y_Admin's asset_ver()
+     * so editing any component file busts only that file's browser cache.
+     *
+     * @param string $relative_path Path relative to the plugin root.
+     * @return string|int Version string.
+     */
+    private function asset_ver($relative_path) {
+        $full = EXA11Y_PATH . $relative_path;
+        return file_exists($full) ? filemtime($full) : EXA11Y_VERSION;
     }
 }

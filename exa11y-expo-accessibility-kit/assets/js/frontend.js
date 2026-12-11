@@ -5,38 +5,15 @@
  * to improve maintainability and organization.
  */
 
-// Function to apply menu font sizes
-function applyMenuFontSizes() {
-    // Check if we have all required dependencies
-    if (!window.exa11y || !exa11y.menuFontSizes) {
-        if (window.exa11yDebug) {
-            window.exa11yDebug.warn('Unable to apply menu font sizes - settings not found');
-        }
-        return;
-    }
-
-    // Set the CSS variables at the document root level for global access
-    const root = document.documentElement;
-      // Apply menu font sizes using CSS variables
-    root.style.setProperty('--exa11y-menu-header-font-size', `${exa11y.menuFontSizes.header}px`);
-    root.style.setProperty('--exa11y-menu-subheader-font-size', `${exa11y.menuFontSizes.subheader}px`);
-    root.style.setProperty('--exa11y-menu-buttons-font-size', `${exa11y.menuFontSizes.buttons}px`);
-    root.style.setProperty('--exa11y-menu-text-font-size', `${exa11y.menuFontSizes.text}px`);
-    root.style.setProperty('--exa11y-menu-elements-font-size', `${exa11y.menuFontSizes.elements}px`);
-
-    if (window.exa11yDebug) {
-        window.exa11yDebug.log('Applied menu font sizes:', exa11y.menuFontSizes);
-    }
-}
-
 document.addEventListener('DOMContentLoaded', function() {
     // Check if settings are being properly received
     if (typeof exa11y === 'undefined') {
         return;
     }
 
-    // Apply menu font sizes when DOM is ready
-    applyMenuFontSizes();
+    // Menu font sizes are emitted server-side as a #exa11y-accessibility-controls
+    // CSS-variable block (build_menu_css_variables), so no JS application is
+    // needed — the widget root carries them and the component CSS inherits.
 
     // Initialize core functionality in sequence for proper dependencies
     

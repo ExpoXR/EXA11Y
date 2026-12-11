@@ -35,12 +35,9 @@ class EXA11Y_Admin_Page {
 
         // Branded gradient header with version badge (ExploreXR style).
         echo '<div class="exa11y-admin-header">';
-        echo '<div class="exa11y-logo">';
         echo '<h1>' . esc_html($title);
         echo ' <span class="exa11y-version">' . esc_html(EXA11Y_VERSION) . '</span>';
         echo '</h1>';
-        echo '</div>';
-        echo '<div class="exa11y-header-actions"></div>';
         echo '</div>';
 
         // Anchor for WordPress admin notices. Without it core's common.js
@@ -48,16 +45,17 @@ class EXA11Y_Admin_Page {
         // header block above.
         echo '<hr class="wp-header-end">';
 
+        // Standard WordPress notice slot — immediately after wp-header-end, in
+        // core's own position. This renders the "Settings saved." confirmation
+        // and any add_settings_error() messages (e.g. invalid colour values).
+        // No argument: core registers the success message under the 'general'
+        // slug, so passing 'exa11y_settings' would hide it.
+        settings_errors();
+
         self::quick_actions();
 
         if ('' !== $intro) {
             echo '<div class="exa11y-page-intro"><p>' . esc_html($intro) . '</p></div>';
-        }
-
-        // Surface the standard "settings saved" confirmation on every page.
-        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only UI flag set by WordPress core after a settings save.
-        if (isset($_GET['settings-updated']) && sanitize_text_field(wp_unslash($_GET['settings-updated']))) {
-            echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__('Settings saved successfully.', 'exa11y-expo-accessibility-kit') . '</p></div>';
         }
     }
 
@@ -69,26 +67,35 @@ class EXA11Y_Admin_Page {
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only highlight of the current admin page.
         $current = isset($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : '';
 
-        // Order mirrors the registered WP admin submenu (admin-menu-pages.php::add_admin_menu())
-        // so this in-page nav and the real sidebar menu never drift apart.
-        $links = array(
-            'exa11y'                         => array('dashicons-admin-home', __('General', 'exa11y-expo-accessibility-kit')),
-            'exa11y-accessibility-statement' => array('dashicons-media-text', __('Statement', 'exa11y-expo-accessibility-kit')),
-            'exa11y-accessibility-general'   => array('dashicons-universal-access-alt', __('Features', 'exa11y-expo-accessibility-kit')),
-            'exa11y-tools'                   => array('dashicons-admin-tools', __('Tools', 'exa11y-expo-accessibility-kit')),
-        );
-
-        echo '<div class="exa11y-quick-actions">';
-        foreach ($links as $slug => $link) {
+        echo '<nav class="exa11y-quick-actions" aria-label="' . esc_attr__('EXA11Y screens', 'exa11y-expo-accessibility-kit') . '">';
+        foreach (self::screens() as $slug => $screen) {
+            $is_active = ($current === $slug);
             printf(
-                '<a href="%1$s"%2$s><span class="dashicons %3$s"></span> %4$s</a>',
+                '<a href="%1$s" class="exa11y-quick-action%2$s"%3$s><span class="dashicons %4$s" aria-hidden="true"></span> %5$s</a>',
                 esc_url(admin_url('admin.php?page=' . $slug)),
-                $current === $slug ? ' class="active"' : '',
-                esc_attr($link[0]),
-                esc_html($link[1])
+                $is_active ? ' is-active' : '',
+                $is_active ? ' aria-current="page"' : '',
+                esc_attr($screen['icon']),
+                esc_html($screen['label'])
             );
         }
-        echo '</div>';
+        echo '</nav>';
+    }
+
+    /**
+     * The EXA11Y admin screens, in the order of the registered WP submenu
+     * (admin-menu-pages.php::add_admin_menu()) so this in-page nav and the real
+     * sidebar menu never drift apart. Shared so the admin-bar menu can reuse it.
+     *
+     * @return array<string,array{icon:string,label:string}>
+     */
+    public static function screens() {
+        return array(
+            'exa11y'                         => array('icon' => 'dashicons-admin-home', 'label' => __('General', 'exa11y-expo-accessibility-kit')),
+            'exa11y-accessibility-statement' => array('icon' => 'dashicons-media-text', 'label' => __('Statement', 'exa11y-expo-accessibility-kit')),
+            'exa11y-accessibility-general'   => array('icon' => 'dashicons-universal-access-alt', 'label' => __('Features', 'exa11y-expo-accessibility-kit')),
+            'exa11y-tools'                   => array('icon' => 'dashicons-admin-tools', 'label' => __('Tools', 'exa11y-expo-accessibility-kit')),
+        );
     }
 
     /**
@@ -156,5 +163,35 @@ class EXA11Y_Admin_Page {
      */
     public static function category_group_close() {
         echo '</div></div>'; // .exa11y-category-body, .exa11y-category-group
+    }
+
+    /**
+     * Open a section card. Pair with section_close().
+     *
+     * The column count replaces the old one-off density modifier classes
+     * (exa11y-single-column-section / -two-column-section / -spacious-controls):
+     * the settings grid inside honours .exa11y-section--cols-{N}.
+     *
+     * @param string $title   Optional section heading (already translated).
+     * @param string $icon    Optional dashicon class for the heading.
+     * @param int    $columns Column count for the settings grid (1, 2 or 3).
+     */
+    public static function section_open($title = '', $icon = '', $columns = 3) {
+        $columns = in_array((int) $columns, array(1, 2, 3), true) ? (int) $columns : 3;
+        echo '<div class="exa11y-section exa11y-section--cols-' . (int) $columns . '">';
+        if ('' !== $title) {
+            echo '<h2>';
+            if ('' !== $icon) {
+                echo '<span class="dashicons ' . esc_attr($icon) . '" aria-hidden="true"></span> ';
+            }
+            echo esc_html($title) . '</h2>';
+        }
+    }
+
+    /**
+     * Close a section card opened with section_open().
+     */
+    public static function section_close() {
+        echo '</div>'; // .exa11y-section
     }
 }

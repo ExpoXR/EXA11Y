@@ -33,20 +33,20 @@ class EXA11Y_Page_Accessibility_General {
         );
         ?>
             <div class="exa11y-tabs">
-                <div class="exa11y-tabs-navigation" role="tablist">
-                    <button type="button" class="exa11y-tab-button active" id="tab-btn-features" role="tab" aria-controls="tab-features" aria-selected="true">
-                        <span class="dashicons dashicons-universal-access-alt"></span> <?php esc_html_e('General', 'exa11y-expo-accessibility-kit'); ?>
+                <div class="exa11y-tabs-navigation" role="tablist" aria-orientation="horizontal">
+                    <button type="button" class="exa11y-tab-button active" id="tab-btn-features" role="tab" aria-controls="tab-features" aria-selected="true" tabindex="0">
+                        <span class="dashicons dashicons-universal-access-alt" aria-hidden="true"></span> <?php esc_html_e('General', 'exa11y-expo-accessibility-kit'); ?>
                     </button>
-                    <button type="button" class="exa11y-tab-button" id="tab-btn-font" role="tab" aria-controls="tab-font" aria-selected="false">
-                        <span class="dashicons dashicons-editor-textcolor"></span> <?php esc_html_e('Fonts', 'exa11y-expo-accessibility-kit'); ?>
+                    <button type="button" class="exa11y-tab-button" id="tab-btn-font" role="tab" aria-controls="tab-font" aria-selected="false" tabindex="-1">
+                        <span class="dashicons dashicons-editor-textcolor" aria-hidden="true"></span> <?php esc_html_e('Fonts', 'exa11y-expo-accessibility-kit'); ?>
                     </button>
-                    <button type="button" class="exa11y-tab-button" id="tab-btn-color" role="tab" aria-controls="tab-color" aria-selected="false">
-                        <span class="dashicons dashicons-art"></span> <?php esc_html_e('Colors', 'exa11y-expo-accessibility-kit'); ?>
+                    <button type="button" class="exa11y-tab-button" id="tab-btn-color" role="tab" aria-controls="tab-color" aria-selected="false" tabindex="-1">
+                        <span class="dashicons dashicons-art" aria-hidden="true"></span> <?php esc_html_e('Colors', 'exa11y-expo-accessibility-kit'); ?>
                     </button>
                 </div>
 
                 <div class="exa11y-tabs-content">
-                    <div class="exa11y-tab-panel active" id="tab-features" role="tabpanel" aria-labelledby="tab-btn-features">
+                    <div class="exa11y-tab-panel" id="tab-features" role="tabpanel" aria-labelledby="tab-btn-features">
                         <form action="options.php" method="post">
                             <?php
                             settings_fields('exa11y_options');
@@ -55,31 +55,31 @@ class EXA11Y_Page_Accessibility_General {
                             ?>
                             <input type="hidden" name="exa11y_settings[submitted_checkboxes][]" value="highlight_links">
                             <input type="hidden" name="exa11y_settings[submitted_checkboxes][]" value="hide_images">
-                            <div class="exa11y-section exa11y-two-column-section">
-                                <h2><?php esc_html_e('Accessibility Features', 'exa11y-expo-accessibility-kit'); ?></h2>
-                                <?php do_settings_sections('exa11y_accessibility'); ?>
-                            </div>
-
-                            <?php submit_button(); ?>
+                            <?php
+                            EXA11Y_Admin_Page::section_open(__('Accessibility Features', 'exa11y-expo-accessibility-kit'), '', 2);
+                            do_settings_sections('exa11y_accessibility');
+                            EXA11Y_Admin_Page::section_close();
+                            submit_button();
+                            ?>
                         </form>
                     </div>
 
-                    <div class="exa11y-tab-panel" id="tab-font" role="tabpanel" aria-labelledby="tab-btn-font">
+                    <div class="exa11y-tab-panel" id="tab-font" role="tabpanel" aria-labelledby="tab-btn-font" hidden>
                         <form action="options.php" method="post">
                             <?php settings_fields('exa11y_options'); ?>
                             <input type="hidden" name="exa11y_settings[submitted_checkboxes][]" value="font_size_scaling">
                             <input type="hidden" name="exa11y_settings[submitted_checkboxes][]" value="line_height_scaling">
                             <input type="hidden" name="exa11y_settings[submitted_checkboxes][]" value="readable_font">
-                            <div class="exa11y-section">
-                                <h2><?php esc_html_e('Font Configuration', 'exa11y-expo-accessibility-kit'); ?></h2>
-                                <?php do_settings_sections('exa11y_font_settings'); ?>
-                            </div>
-
-                            <?php submit_button(); ?>
+                            <?php
+                            EXA11Y_Admin_Page::section_open(__('Font Configuration', 'exa11y-expo-accessibility-kit'));
+                            do_settings_sections('exa11y_font_settings');
+                            EXA11Y_Admin_Page::section_close();
+                            submit_button();
+                            ?>
                         </form>
                     </div>
 
-                    <div class="exa11y-tab-panel" id="tab-color" role="tabpanel" aria-labelledby="tab-btn-color">
+                    <div class="exa11y-tab-panel" id="tab-color" role="tabpanel" aria-labelledby="tab-btn-color" hidden>
                         <form action="options.php" method="post">
                             <?php settings_fields('exa11y_options'); ?>
                             <input type="hidden" name="exa11y_settings[submitted_checkboxes][]" value="contrast">
@@ -89,12 +89,12 @@ class EXA11Y_Page_Accessibility_General {
                             <input type="hidden" name="exa11y_settings[submitted_checkboxes][]" value="gray_mode">
                             <input type="hidden" name="exa11y_settings[submitted_checkboxes][]" value="color_vision_deficiency">
                             <input type="hidden" name="exa11y_settings[submitted_checkboxes][]" value="color_theme">
-                            <div class="exa11y-section">
-                                <h2><?php esc_html_e('Color Configuration', 'exa11y-expo-accessibility-kit'); ?></h2>
-                                <?php do_settings_sections('exa11y_color_settings'); ?>
-                            </div>
-
-                            <?php submit_button(); ?>
+                            <?php
+                            EXA11Y_Admin_Page::section_open(__('Color Configuration', 'exa11y-expo-accessibility-kit'));
+                            do_settings_sections('exa11y_color_settings');
+                            EXA11Y_Admin_Page::section_close();
+                            submit_button();
+                            ?>
                         </form>
                     </div>
                 </div>

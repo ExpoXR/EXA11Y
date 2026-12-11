@@ -127,58 +127,42 @@ class EXA11Y_Admin {
 
         // EXA11Y admin assets load ONLY on the plugin's own screens. Nothing
         // is enqueued globally, so the ExpoXR brand skin (headings, focus rings,
-        // branded buttons in admin-base.css + admin.css) can never leak onto
-        // other wp-admin pages.
+        // branded buttons in admin.css) can never leak onto other wp-admin pages.
         if (!$is_plugin_page) {
             return;
         }
 
         // No build step: admin styles always load as authored source, human-readable for WordPress.org review.
+        $tokens_css = 'assets/css/_tokens.css';
         $admin_css = 'admin/css/admin.css';
-        $admin_base_css = 'admin/css/admin-base.css';
 
         wp_enqueue_style('dashicons');
+        // Brand tokens: a real handle versioned by its own mtime so editing it
+        // busts the cache (it used to arrive via @import and was never watched).
         wp_enqueue_style(
-            $this->plugin_name . '-admin-base',
-            EXA11Y_URL . $admin_base_css,
+            $this->plugin_name . '-tokens',
+            EXA11Y_URL . $tokens_css,
             array(),
-            $this->asset_ver($admin_base_css),
+            $this->asset_ver($tokens_css),
             'all'
         );
         wp_enqueue_style(
             $this->plugin_name . '-admin',
             EXA11Y_URL . $admin_css,
-            array($this->plugin_name . '-admin-base'),
+            array($this->plugin_name . '-tokens'),
             $this->asset_ver($admin_css),
             'all'
         );
-        wp_enqueue_style(
-            $this->plugin_name . '-accessibility-statement',
-            EXA11Y_URL . 'admin/css/accessibility-statement.css',
-            array(),
-            $this->asset_ver('admin/css/accessibility-statement.css'),
-            'all'
-        );
 
-        // WordPress colour picker (used by several settings fields).
-        wp_enqueue_style('wp-color-picker');
-        wp_enqueue_script('wp-color-picker');
-
-        // Colour format helper.
-        wp_enqueue_script(
-            $this->plugin_name . '-color-helper',
-            plugin_dir_url(dirname(__FILE__)) . 'admin/js/color-format-helper.js',
-            array('jquery'),
-            $this->asset_ver('admin/js/color-format-helper.js'),
-            false
-        );
+        // Colour fields use native <input type="color">, so no colour-picker
+        // library (wp-color-picker / iris) or format helper is enqueued.
 
         // Enqueue admin scripts (authored source, no build step).
         $admin_js = 'admin/js/admin.js';
         wp_enqueue_script(
             $this->plugin_name . '-admin',
             EXA11Y_URL . $admin_js,
-            array('jquery', 'wp-color-picker', $this->plugin_name . '-color-helper'),
+            array('jquery'),
             $this->asset_ver($admin_js),
             false
         );

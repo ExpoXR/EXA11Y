@@ -77,7 +77,10 @@
                 
                 const panel = document.querySelector('.exa11y-accessibility-panel');
                 if (panel) {
-                    const panelId = 'exa11y-a11y-panel';
+                    // Reuse the server-rendered id (exa11y-accessibility-panel)
+                    // so the component CSS (#exa11y-accessibility-panel …) keeps
+                    // matching at runtime; only fall back if markup shipped none.
+                    const panelId = panel.id || 'exa11y-accessibility-panel';
                     panel.id = panelId;
                     toggleButton.setAttribute('aria-controls', panelId);
                     toggleButton.setAttribute('aria-expanded', 'false');

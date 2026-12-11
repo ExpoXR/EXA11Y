@@ -1,4 +1,4 @@
-# EXA11Y (v1.0.3)
+# EXA11Y (v1.1.0)
 
 ## Description
 EXA11Y is a free, standalone WordPress accessibility plugin. It adds a floating accessibility widget so visitors can adjust font size, contrast, color themes, and more — with sensible defaults out of the box and full control from the WordPress admin. Every feature is unlocked; there is no license system and nothing locked behind a paid tier.

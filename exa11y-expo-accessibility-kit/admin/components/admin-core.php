@@ -59,16 +59,38 @@ class EXA11Y_Admin_Core {
             $validated['panel_position'] = in_array($input['panel_position'], $valid_positions) ? $input['panel_position'] : 'bottom-right';
         }
         
-        // Active button color
-        if(isset($input['active_button_color'])) {
-            $active_color = sanitize_hex_color($input['active_button_color']);
-            $validated['active_button_color'] = !empty($active_color) ? $active_color : '#2AACE2';
-        }
-        
-        // Hover button color
-        if(isset($input['hover_button_color'])) {
-            $hover_color = sanitize_hex_color($input['hover_button_color']);
-            $validated['hover_button_color'] = !empty($hover_color) ? $hover_color : '#1e8bb8';
+        // Button colours. sanitize_hex_color() stays the gate: downstream
+        // hex2rgba() and adjust_color_brightness() assume a #rrggbb/#rgb string.
+        // On an invalid value, surface an error and keep the previously saved
+        // colour rather than silently snapping back to the brand default.
+        $color_defaults = array(
+            'active_button_color' => '#2AACE2',
+            'hover_button_color'  => '#1e8bb8',
+        );
+        foreach ($color_defaults as $color_key => $color_fallback) {
+            if (!isset($input[$color_key])) {
+                continue;
+            }
+            $raw   = is_string($input[$color_key]) ? trim($input[$color_key]) : '';
+            $clean = sanitize_hex_color($raw);
+            if (!empty($clean)) {
+                $validated[$color_key] = $clean;
+            } elseif ('' !== $raw) {
+                add_settings_error(
+                    'exa11y_settings',
+                    'exa11y_invalid_color',
+                    sprintf(
+                        /* translators: %s: the invalid colour value the user submitted. */
+                        __('“%s” is not a valid hex colour; the previous value was kept.', 'exa11y-expo-accessibility-kit'),
+                        $raw
+                    ),
+                    'error'
+                );
+                // Keep the existing value; only fall back if none is stored yet.
+                if (empty($current_options[$color_key])) {
+                    $validated[$color_key] = $color_fallback;
+                }
+            }
         }
 
         // Icon hover text

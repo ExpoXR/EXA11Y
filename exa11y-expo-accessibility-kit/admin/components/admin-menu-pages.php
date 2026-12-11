@@ -138,6 +138,18 @@ class EXA11Y_Admin_Menu_Pages {
             ),
         ));
         
+        // Add Tools submenu item
+        $wp_admin_bar->add_node(array(
+            'id'     => 'exa11y-tools',
+            'parent' => 'exa11y',
+            'title'  => esc_html__('Tools', 'exa11y-expo-accessibility-kit'),
+            'href'   => esc_url(admin_url('admin.php?page=exa11y-tools')),
+            'meta'   => array(
+                'title' => esc_html__('EXA11Y Tools', 'exa11y-expo-accessibility-kit'),
+                'class' => 'exa11y-admin-bar-item'
+            ),
+        ));
+
         // Add Clear Cache submenu item
         $wp_admin_bar->add_node(array(
             'id'     => 'exa11y-clear-cache',

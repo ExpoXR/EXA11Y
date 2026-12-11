@@ -37,9 +37,9 @@ class EXA11Y_Page_Accessibility_Statement {
                 <input type="hidden" name="exa11y_settings[submitted_checkboxes][]" value="accessibility_statement_enabled">
                 <?php
                 EXA11Y_Admin_Page::category_group_open(__('Statement Setup', 'exa11y-expo-accessibility-kit'), 'dashicons-media-text');
-                echo '<div class="exa11y-section exa11y-single-column-section">';
+                EXA11Y_Admin_Page::section_open('', '', 1);
                 do_settings_sections('exa11y_accessibility_statement');
-                echo '</div>';
+                EXA11Y_Admin_Page::section_close();
                 EXA11Y_Admin_Page::category_group_close();
                 
                 submit_button();

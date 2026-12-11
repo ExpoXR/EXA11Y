@@ -27,16 +27,6 @@ body.exa11y-large-font #exa11y-content-wrapper:not(.exa11y-accessibility-panel):
 body.exa11y-large-font #exa11y-content-wrapper:not(.exa11y-accessibility-panel):not(.wp-admin) h5 { font-size: calc(var(--exa11y-base-font-size) * 1.1 * var(--exa11y-text-scale)) !important; }
 body.exa11y-large-font #exa11y-content-wrapper:not(.exa11y-accessibility-panel):not(.wp-admin) h6 { font-size: calc(var(--exa11y-base-font-size) * var(--exa11y-text-scale)) !important; }
 
-/* Neutralize general font scaling in the wp-admin context only. The panel's
- * per-element font sizes are the single source in components/controls.css
- * (.exa11y-panel-title / panel h3 / panel button / option label, etc.);
- * duplicating that cascade here caused the panel `*` rule to override the
- * per-element button size, so it lives solely in controls.css now. */
-.wp-admin,
-.wp-admin * {
-    font-size: var(--exa11y-menu-elements-font-size) !important;
-}
-
 /* Color Vision Deficiency Filters */
 .exa11y-red-weakness-active {
     filter: url('data:image/svg+xml,\

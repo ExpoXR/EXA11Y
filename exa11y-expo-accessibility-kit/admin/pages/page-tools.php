@@ -77,17 +77,19 @@ class EXA11Y_Page_Tools {
         );
         ?>
 
-            <?php EXA11Y_Admin_Page::category_group_open(__('Maintenance', 'exa11y-expo-accessibility-kit'), 'dashicons-admin-generic'); ?>
-            <div class="exa11y-section">
-                <?php do_settings_sections('exa11y_maintenance'); ?>
-            </div>
-            <?php EXA11Y_Admin_Page::category_group_close(); ?>
+            <?php
+            EXA11Y_Admin_Page::category_group_open(__('Maintenance', 'exa11y-expo-accessibility-kit'), 'dashicons-admin-generic');
+            EXA11Y_Admin_Page::section_open();
+            do_settings_sections('exa11y_maintenance');
+            EXA11Y_Admin_Page::section_close();
+            EXA11Y_Admin_Page::category_group_close();
 
-            <?php EXA11Y_Admin_Page::category_group_open(__('Import & Export', 'exa11y-expo-accessibility-kit'), 'dashicons-database-export'); ?>
-            <div class="exa11y-section">
-                <?php do_settings_sections('exa11y_import_export'); ?>
-            </div>
-            <?php EXA11Y_Admin_Page::category_group_close(); ?>
+            EXA11Y_Admin_Page::category_group_open(__('Import & Export', 'exa11y-expo-accessibility-kit'), 'dashicons-database-export');
+            EXA11Y_Admin_Page::section_open();
+            do_settings_sections('exa11y_import_export');
+            EXA11Y_Admin_Page::section_close();
+            EXA11Y_Admin_Page::category_group_close();
+            ?>
 
         <?php EXA11Y_Admin_Page::footer(); ?>
         <?php

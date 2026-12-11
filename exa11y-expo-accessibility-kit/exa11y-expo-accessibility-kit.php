@@ -3,7 +3,7 @@
  * Plugin Name: EXA11Y - Expo Accessibility Kit
  * Plugin URI: https://www.expoxr.com/
  * Description: A free WordPress accessibility widget: font scaling, color/contrast adjustments, link and image helpers, and an accessibility statement page.
- * Version: 1.0.3
+ * Version: 1.1.0
  * Requires at least: 6.5
  * Requires PHP: 8.0
  * Author: Ayal Othman
@@ -25,7 +25,7 @@ if (defined('EXA11Y_VERSION')) {
 }
 
 // Define plugin constants
-define('EXA11Y_VERSION', '1.0.3');
+define('EXA11Y_VERSION', '1.1.0');
 define('EXA11Y_PATH', plugin_dir_path(__FILE__));
 define('EXA11Y_URL', plugin_dir_url(__FILE__));
 define('EXA11Y_BASENAME', plugin_basename(__FILE__));
@@ -153,10 +153,8 @@ function exa11y_activate() {
         update_option('exa11y_settings', array_merge(exa11y_get_default_settings(), $existing_settings));
     }
     
-    // Flush rewrite rules to ensure proper URL structure
-    flush_rewrite_rules();
-
-    // Other activation code
+    // No rewrite rules, post types or taxonomies are registered, so there is
+    // nothing to flush here.
     do_action('exa11y_activated');
 }
 
@@ -164,9 +162,6 @@ function exa11y_activate() {
  * The code that runs during plugin deactivation.
  */
 function exa11y_deactivate() {
-    // Flush rewrite rules
-    flush_rewrite_rules();
-
     // Cleanup options or temporary data
     do_action('exa11y_deactivated');
 }

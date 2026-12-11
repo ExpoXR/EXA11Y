@@ -53,7 +53,10 @@ body.exa11y-theme-dark {
     color: #e0e0e0 !important;
 }
 
-body.exa11y-theme-dark *:not(.exa11y-accessibility-controls *):not(.exa11y-accessibility-panel *) {
+/* Exclude the widget root div itself (matched by `*`, and not its own
+ * descendant) as well as everything inside it. The panel is a descendant of
+ * the root, so :not(.exa11y-accessibility-controls *) already covers it. */
+body.exa11y-theme-dark *:not(.exa11y-accessibility-controls):not(.exa11y-accessibility-controls *) {
     background-color: inherit !important;
     color: inherit !important;
 }
@@ -67,7 +70,7 @@ body.exa11y-theme-high-contrast {
     color: #ffffff !important;
 }
 
-body.exa11y-theme-high-contrast *:not(.exa11y-accessibility-controls *):not(.exa11y-accessibility-panel *) {
+body.exa11y-theme-high-contrast *:not(.exa11y-accessibility-controls):not(.exa11y-accessibility-controls *) {
     background-color: #000000 !important;
     color: #ffffff !important;
     border-color: #ffffff !important;

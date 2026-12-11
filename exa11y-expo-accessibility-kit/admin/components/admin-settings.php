@@ -72,7 +72,7 @@ class EXA11Y_Admin_Settings {
         add_settings_field(
             'hide_on_mobile',
             esc_html__('Hide on Mobile', 'exa11y-expo-accessibility-kit'),
-            array($this->fields, 'render_checkbox_field'),
+            array($this->fields, 'render_toggle_field'),
             'exa11y_general_behavior',
             'exa11y_general_behavior',
             array(
@@ -85,7 +85,7 @@ class EXA11Y_Admin_Settings {
         add_settings_field(
             'keyboard_shortcuts',
             esc_html__('Keyboard Shortcuts', 'exa11y-expo-accessibility-kit'),
-            array($this->fields, 'render_checkbox_field'),
+            array($this->fields, 'render_toggle_field'),
             'exa11y_general_behavior',
             'exa11y_general_behavior',
             array(
@@ -98,7 +98,7 @@ class EXA11Y_Admin_Settings {
         add_settings_field(
             'skip_links',
             esc_html__('Skip Links', 'exa11y-expo-accessibility-kit'),
-            array($this->fields, 'render_checkbox_field'),
+            array($this->fields, 'render_toggle_field'),
             'exa11y_general_behavior',
             'exa11y_general_behavior',
             array(
@@ -152,14 +152,16 @@ class EXA11Y_Admin_Settings {
             esc_html__('Active Button Color', 'exa11y-expo-accessibility-kit'),
             array($this->fields, 'render_active_button_color_field'),
             'exa11y_appearance_basic',
-            'exa11y_appearance_basic'
+            'exa11y_appearance_basic',
+            array('label_for' => 'exa11y-field-active-button-color')
         );
         add_settings_field(
             'hover_button_color',
             esc_html__('Hover Button Color', 'exa11y-expo-accessibility-kit'),
             array($this->fields, 'render_hover_button_color_field'),
             'exa11y_appearance_basic',
-            'exa11y_appearance_basic'
+            'exa11y_appearance_basic',
+            array('label_for' => 'exa11y-field-hover-button-color')
         );
 
     }
@@ -178,16 +180,26 @@ class EXA11Y_Admin_Settings {
         add_settings_field(
             'highlight_links',
             esc_html__('Highlight Links', 'exa11y-expo-accessibility-kit'),
-            array($this->fields, 'render_highlight_links_field'),
+            array($this->fields, 'render_toggle_field'),
             'exa11y_accessibility',
-            'exa11y_accessibility'
+            'exa11y_accessibility',
+            array(
+                'id' => 'highlight_links',
+                'label' => esc_html__('Enable Link Highlighting', 'exa11y-expo-accessibility-kit'),
+                'description' => esc_html__('Adds a button to highlight all links on the page with yellow background, black borders, and larger text.', 'exa11y-expo-accessibility-kit')
+            )
         );
           add_settings_field(
             'hide_images',
             esc_html__('Hide Images and Videos', 'exa11y-expo-accessibility-kit'),
-            array($this->fields, 'render_hide_images_field'),
+            array($this->fields, 'render_toggle_field'),
             'exa11y_accessibility',
-            'exa11y_accessibility'
+            'exa11y_accessibility',
+            array(
+                'id' => 'hide_images',
+                'label' => esc_html__('Enable Hide Images and Videos', 'exa11y-expo-accessibility-kit'),
+                'description' => esc_html__('Adds a button to hide all images and videos on the page for distraction-free reading.', 'exa11y-expo-accessibility-kit')
+            )
         );
     }
 
@@ -204,7 +216,7 @@ class EXA11Y_Admin_Settings {
         add_settings_field(
             'accessibility_statement_enabled',
             esc_html__('Enable Statement Link', 'exa11y-expo-accessibility-kit'),
-            array($this->fields, 'render_checkbox_field'),
+            array($this->fields, 'render_toggle_field'),
             'exa11y_accessibility_statement',
             'exa11y_accessibility_statement',
             array(
@@ -369,25 +381,40 @@ class EXA11Y_Admin_Settings {
         add_settings_field(
             'font_size_scaling',
             esc_html__('Font Size', 'exa11y-expo-accessibility-kit'),
-            array($this->fields, 'render_font_size_field'),
+            array($this->fields, 'render_toggle_field'),
             'exa11y_font_settings',
-            'exa11y_font_settings'
+            'exa11y_font_settings',
+            array(
+                'id' => 'font_size_scaling',
+                'label' => esc_html__('Enable Font Size', 'exa11y-expo-accessibility-kit'),
+                'description' => esc_html__('Enables font size adjustment.', 'exa11y-expo-accessibility-kit')
+            )
         );
         
         add_settings_field(
             'line_height_scaling',
             esc_html__('Line Height', 'exa11y-expo-accessibility-kit'),
-            array($this->fields, 'render_line_height_field'),
+            array($this->fields, 'render_toggle_field'),
             'exa11y_font_settings',
-            'exa11y_font_settings'
+            'exa11y_font_settings',
+            array(
+                'id' => 'line_height_scaling',
+                'label' => esc_html__('Enable Line Height', 'exa11y-expo-accessibility-kit'),
+                'description' => esc_html__('Enables line height adjustment.', 'exa11y-expo-accessibility-kit')
+            )
         );
         
         add_settings_field(
             'readable_font',
             esc_html__('Readable Font', 'exa11y-expo-accessibility-kit'),
-            array($this->fields, 'render_readable_font_field'),
+            array($this->fields, 'render_toggle_field'),
             'exa11y_font_settings',
-            'exa11y_font_settings'
+            'exa11y_font_settings',
+            array(
+                'id' => 'readable_font',
+                'label' => esc_html__('Enable Readable Font', 'exa11y-expo-accessibility-kit'),
+                'description' => esc_html__('Replaces all fonts with a standard readable font that is easier for users with dyslexia or visual impairments.', 'exa11y-expo-accessibility-kit')
+            )
         );
     }
 
@@ -405,47 +432,77 @@ class EXA11Y_Admin_Settings {
         add_settings_field(
             'contrast',
             esc_html__('Contrast', 'exa11y-expo-accessibility-kit'),
-            array($this->fields, 'render_contrast_field'),
+            array($this->fields, 'render_toggle_field'),
             'exa11y_color_settings',
-            'exa11y_color_settings'
+            'exa11y_color_settings',
+            array(
+                'id' => 'contrast',
+                'label' => esc_html__('Enable Contrast', 'exa11y-expo-accessibility-kit'),
+                'description' => esc_html__('Allows adjustment of contrast.', 'exa11y-expo-accessibility-kit')
+            )
         );
 
         add_settings_field(
             'saturation',
             esc_html__('Saturation', 'exa11y-expo-accessibility-kit'),
-            array($this->fields, 'render_saturation_field'),
+            array($this->fields, 'render_toggle_field'),
             'exa11y_color_settings',
-            'exa11y_color_settings'
+            'exa11y_color_settings',
+            array(
+                'id' => 'saturation',
+                'label' => esc_html__('Enable Saturation', 'exa11y-expo-accessibility-kit'),
+                'description' => esc_html__('Allows adjustment of color saturation.', 'exa11y-expo-accessibility-kit')
+            )
         );
 
         add_settings_field(
             'brightness',
             esc_html__('Brightness', 'exa11y-expo-accessibility-kit'),
-            array($this->fields, 'render_brightness_field'),
+            array($this->fields, 'render_toggle_field'),
             'exa11y_color_settings',
-            'exa11y_color_settings'
+            'exa11y_color_settings',
+            array(
+                'id' => 'brightness',
+                'label' => esc_html__('Enable Brightness', 'exa11y-expo-accessibility-kit'),
+                'description' => esc_html__('Allows adjustment of brightness.', 'exa11y-expo-accessibility-kit')
+            )
         );
 
         add_settings_field(
             'blue_filter',
             esc_html__('Blue Filter', 'exa11y-expo-accessibility-kit'),
-            array($this->fields, 'render_blue_filter_field'),
+            array($this->fields, 'render_toggle_field'),
             'exa11y_color_settings',
-            'exa11y_color_settings'
+            'exa11y_color_settings',
+            array(
+                'id' => 'blue_filter',
+                'label' => esc_html__('Enable Blue Filter', 'exa11y-expo-accessibility-kit'),
+                'description' => esc_html__('Reduces blue light for better sleep and reduced eye strain.', 'exa11y-expo-accessibility-kit')
+            )
         );        add_settings_field(
             'gray_mode',
             esc_html__('Gray Mode', 'exa11y-expo-accessibility-kit'),
-            array($this->fields, 'render_gray_mode_field'),
+            array($this->fields, 'render_toggle_field'),
             'exa11y_color_settings',
-            'exa11y_color_settings'
+            'exa11y_color_settings',
+            array(
+                'id' => 'gray_mode',
+                'label' => esc_html__('Enable Gray Mode', 'exa11y-expo-accessibility-kit'),
+                'description' => esc_html__('Displays content in grayscale.', 'exa11y-expo-accessibility-kit')
+            )
         );
         
         add_settings_field(
             'color_vision_deficiency',
             esc_html__('Color Vision Deficiency Options', 'exa11y-expo-accessibility-kit'),
-            array($this->fields, 'render_color_vision_deficiency_field'),
+            array($this->fields, 'render_toggle_field'),
             'exa11y_color_settings',
-            'exa11y_color_settings'
+            'exa11y_color_settings',
+            array(
+                'id' => 'color_vision_deficiency',
+                'label' => esc_html__('Enable Color Vision Deficiency Options', 'exa11y-expo-accessibility-kit'),
+                'description' => esc_html__('Adds color vision deficiency adjustment options (Protanomaly/Red-weakness, Deuteranomaly/Green-weakness, Tritanomaly/Blue-weakness) to the accessibility menu.', 'exa11y-expo-accessibility-kit')
+            )
         );
 
         add_settings_field(

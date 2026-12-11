@@ -2,9 +2,9 @@
 Contributors: expoxr
 Tags: accessibility, a11y, wcag, compliance, disability
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.0.3
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -53,6 +53,15 @@ EXA11Y 1.0.2 moved every stored option to a new namespace and does not migrate t
 
 == Changelog ==
 
+= 1.1.0 =
+* Admin settings redesigned: every on/off option is now an accessible toggle switch (On/Off label plus a check/cross glyph, green when on, grey when off).
+* Colour fields are now native browser swatches; an invalid colour keeps the previously saved value and shows an error instead of silently resetting to the default.
+* Settings cards reflow fluidly instead of snapping at fixed breakpoints; admin spacing, type sizes and border colour refined.
+* Arrow / Home / End keys now move between the Accessibility Features tabs, and a `#tab` link in the URL opens the matching tab.
+* Front-end widget is now fully isolated from the active theme: its styling variables are scoped to the widget so a theme can no longer restyle it, panel and group titles render bold as intended, and under High Contrast / Dark mode the toggle button no longer sits on a filled box.
+* With every feature disabled, the plugin now loads no CSS, JavaScript or dashicons on the front end.
+* Declared compatibility with WordPress 7.2.
+
 = 1.0.3 =
 * Removed the build/minification step entirely. All JavaScript and CSS now ship exactly as authored, human-readable source — no `dist/` bundles, no esbuild dependency.
 * Added a "Source Code" section to this readme documenting that no compiled assets are shipped.
@@ -80,6 +89,9 @@ EXA11Y 1.0.2 moved every stored option to a new namespace and does not migrate t
 * Initial release: font scaling, color/contrast adjustments, link and image helpers, accessibility statement generator, and appearance controls.
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+Admin UI overhaul and full front-end widget theme-isolation. No settings changes needed; adds WordPress 7.2 compatibility.
 
 = 1.0.2 =
 Settings from earlier versions are NOT carried over — you will need to configure EXA11Y again once after updating.

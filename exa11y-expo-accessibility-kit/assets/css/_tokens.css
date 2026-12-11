@@ -2,9 +2,10 @@
  * EXA11Y / ExpoXR design tokens — ExploreXR design system.
  *
  * Single source of truth for the brand palette, typography and shared UI
- * primitives. Imported by both the front-end bundle (frontend.css) and the
- * admin skin (admin/css/admin-base.css) so the plugin's look stays consistent
- * across wp-admin and the front end, and matches the sibling ExploreXR plugin.
+ * primitives. Enqueued as the `exa11y-tokens` style handle (a dependency of
+ * admin/css/admin.css) and imported by the front-end bundle (frontend.css),
+ * so the plugin's look stays consistent across wp-admin and the front end,
+ * and matches the sibling ExploreXR plugin.
  *
  * Do not hard-code brand colours elsewhere; reference these custom properties.
  */
@@ -39,6 +40,10 @@
     /* Focus ring (accessibility-first) */
     --exa11y-focus:        0 0 0 3px rgba(42, 172, 226, 0.5);
 
+    /* Stacking order — the widget sits above page content; the skip link above the widget */
+    --exa11y-z-widget:     999999;
+    --exa11y-z-skip-link:  1000000;
+
     /* Semantic aliases */
     --exa11y-primary-color:    var(--exa11y-brand);
     --exa11y-text-font:        var(--exa11y-font-body);
@@ -54,30 +59,34 @@
     --exa11y-font-size-scale:  1;
     --exa11y-text-scale:       var(--exa11y-font-size-scale, 1);
 
-    /* Menu font size variables (overridden at runtime by frontend.js) */
+    /* Line height (overridden at runtime by JS) */
+    --exa11y-line-height-scale: 1;
+
+}
+
+/* ------------------------------------------------------------------ *
+ * Front-end accessibility widget contract.
+ *
+ * Single styling contract for the whole widget (trigger icon, panel,
+ * submenu toggles, buttons, checkboxes, sliders). Scoped to the widget
+ * ROOT id — NOT :root — so a theme that writes these same property names
+ * to :root cannot retarget the widget (the id-scoped declaration wins by
+ * inheritance). Every value is overridden at runtime by a matching
+ * #exa11y-accessibility-controls block emitted from class-accessibility.php
+ * (build_menu_css_variables()), which derives each one from an exa11y_
+ * setting. The component CSS consumes ONLY these variables — never
+ * hard-coded colours — so admin settings fully drive the widget's look.
+ *
+ * The defaults below MUST stay in sync with exa11y_get_default_settings()
+ * in includes/core/class-settings-defaults.php.
+ * ------------------------------------------------------------------ */
+#exa11y-accessibility-controls {
+    /* Menu font sizes (overridden at runtime by build_menu_css_variables) */
     --exa11y-menu-header-font-size:    18px;
     --exa11y-menu-subheader-font-size: 16px;
     --exa11y-menu-buttons-font-size:   14px;
     --exa11y-menu-text-font-size:      14px;
     --exa11y-menu-elements-font-size:  14px;
-
-    /* Line height (overridden at runtime by JS) */
-    --exa11y-line-height-scale: 1;
-
-    /* ------------------------------------------------------------------ *
-     * Front-end accessibility widget contract.
-     *
-     * Single styling contract for the whole widget (trigger icon, panel,
-     * submenu toggles, buttons, checkboxes, sliders). Every value is
-     * overridden at runtime by a matching :root block emitted from
-     * class-accessibility.php (build_menu_css_variables()), which derives
-     * each one from an exa11y_ setting. The component CSS consumes ONLY
-     * these variables — never hard-coded colours — so admin settings fully
-     * drive the widget's appearance.
-     *
-     * The defaults below MUST stay in sync with exa11y_get_default_settings()
-     * in includes/core/class-settings-defaults.php.
-     * ------------------------------------------------------------------ */
 
     /* Trigger icon (floating button) */
     --exa11y-menu-toggle-bg:        #2AACE2;
